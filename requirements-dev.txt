@@ -1,4 +1,4 @@
 -r requirements.txt
 pytest>=8
 ruff>=0.5
-aiosmtpd>=1.4   
+aiosmtpd>=1.4   # тестовый SMTP-сервер; нужен и для автотестов интеграции
