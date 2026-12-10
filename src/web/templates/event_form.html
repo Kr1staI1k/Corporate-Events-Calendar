@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Редактирование' if event else 'Новое событие' }}{% endblock %}
+{% block content %}
+<h1>{{ 'Редактирование события' if event else 'Новое событие' }}</h1>
+{% if conflicts %}
+<div class="flash error"><strong>Место занято в это время.</strong> Пересекается с:
+  <ul style="margin:6px 0 0">{% for c in conflicts %}
+    <li><a href="{{ url_for('main.event_detail', event_id=c.id) }}">{{ c.title }}</a> — {{ c.starts_at|dt }} – {{ c.ends_at|hm }}, {{ c.location_name }}</li>
+  {% endfor %}</ul>Выберите другое время или место.</div>
+{% endif %}
+{% if errors.get('status') %}<div class="flash error">{{ errors['status'] }}</div>{% endif %}
+<div class="card">
+<form method="post" class="grid" data-busy
+      action="{{ url_for('main.event_update', event_id=event.id) if event else url_for('main.event_create') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div><label for="title">Название *</label>
+    <input id="title" name="title" maxlength="200" value="{{ values.get('title','') }}" class="{{ 'err' if errors.get('title') }}">
+    {% if errors.get('title') %}<div class="msg">{{ errors['title'] }}</div>{% endif %}</div>
+  <div class="row">
+    <div><label for="category_id">Категория *</label>
+      <select id="category_id" name="category_id" class="{{ 'err' if errors.get('category_id') }}">
+        <option value="">— выберите —</option>
+        {% for c in categories %}<option value="{{ c.id }}" {% if values.get('category_id')|string == c.id|string %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+      </select>{% if errors.get('category_id') %}<div class="msg">{{ errors['category_id'] }}</div>{% endif %}</div>
+    <div><label for="location_id">Место *</label>
+      <select id="location_id" name="location_id" class="{{ 'err' if errors.get('location_id') }}">
+        <option value="">— выберите —</option>
+        {% for l in locations %}<option value="{{ l.id }}" {% if values.get('location_id')|string == l.id|string %}selected{% endif %}>{{ l.name }}</option>{% endfor %}
+      </select>{% if errors.get('location_id') %}<div class="msg">{{ errors['location_id'] }}</div>{% endif %}</div>
+  </div>
+  <div class="row">
+    <div><label for="starts_at">Начало *</label>
+      <input id="starts_at" type="datetime-local" name="starts_at" value="{{ values.get('starts_at','') }}" class="{{ 'err' if errors.get('starts_at') }}">
+      {% if errors.get('starts_at') %}<div class="msg">{{ errors['starts_at'] }}</div>{% endif %}</div>
+    <div><label for="ends_at">Окончание *</label>
+      <input id="ends_at" type="datetime-local" name="ends_at" value="{{ values.get('ends_at','') }}" class="{{ 'err' if errors.get('ends_at') }}">
+      {% if errors.get('ends_at') %}<div class="msg">{{ errors['ends_at'] }}</div>{% endif %}</div>
+  </div>
+  <div class="hint" style="margin-top:-8px">Время в часовом поясе {{ tz_name }}.</div>
+  {% if me.role == 'admin' %}
+  <div><label for="organizer_id">Ответственный</label>
+    <select id="organizer_id" name="organizer_id">
+      <option value="">Я ({{ me.full_name }})</option>
+      {% for o in organizers %}<option value="{{ o.id }}" {% if values.get('organizer_id')|string == o.id|string %}selected{% endif %}>{{ o.full_name }}</option>{% endfor %}
+    </select>{% if errors.get('organizer_id') %}<div class="msg">{{ errors['organizer_id'] }}</div>{% endif %}</div>
+  {% endif %}
+  <div><label for="description">Описание</label>
+    <textarea id="description" name="description" rows="4" maxlength="2000">{{ values.get('description','') }}</textarea>
+    {% if errors.get('description') %}<div class="msg">{{ errors['description'] }}</div>{% endif %}</div>
+  <div><button class="btn" type="submit">Сохранить</button>
+    <a class="btn secondary" href="{{ url_for('main.event_detail', event_id=event.id) if event else url_for('main.calendar') }}">Отмена</a></div>
+</form></div>
+{% endblock %}

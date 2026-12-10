@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Список событий{% endblock %}
+{% block content %}
+{% set view = 'list' %}{% set first = none %}
+{% set export_args = {} %}
+{% if category %}{% set _ = export_args.update({'category': category}) %}{% endif %}
+{% if date_from %}{% set _ = export_args.update({'date_from': date_from}) %}{% endif %}
+{% if date_to %}{% set _ = export_args.update({'date_to': date_to}) %}{% endif %}
+<h1>Список событий</h1>
+{% include "_tabs.html" %}
+{% include "_filters.html" %}
+{% if events %}
+<table class="list">
+  <tr><th>Когда</th><th>Событие</th><th>Категория</th><th>Место</th><th>Ответственный</th></tr>
+  {% for e in events %}
+  <tr class="{{ 'cancelled' if e.is_cancelled }}">
+    <td>{{ e.starts_at|dt }} – {{ e.ends_at|hm }}</td>
+    <td><a href="{{ url_for('main.event_detail', event_id=e.id) }}">{{ e.title }}</a>
+      {% if e.is_cancelled %}<span class="badge cancelled">отменено</span>{% endif %}</td>
+    <td><span class="dot" style="background:{{ e.category_color }}"></span>{{ e.category_name }}</td>
+    <td>{{ e.location_name }}</td><td>{{ e.organizer_name }}</td>
+  </tr>{% endfor %}
+</table>
+<p class="hint">Найдено: {{ events|length }}. Время в часовом поясе {{ tz_name }}.</p>
+{% else %}
+<div class="empty card">Событий по выбранным условиям нет. Измените фильтры или <a href="{{ url_for('main.calendar', view='list') }}">сбросьте их</a>.</div>
+{% endif %}
+{% endblock %}

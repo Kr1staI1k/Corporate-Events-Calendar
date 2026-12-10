@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+<h1>Вход в тестовый контур</h1>
+<div class="card" style="max-width:520px">
+  <p class="hint">Тестовый контур: пароли не используются, выберите пользователя. Роль определяет, что можно делать.</p>
+  {% if not users %}
+    <div class="empty">В базе нет пользователей. Выполните: <code>python run.py seed-demo</code></div>
+  {% else %}
+  <form method="post" class="grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    <div><label for="user_id">Пользователь</label>
+      <select id="user_id" name="user_id">
+        {% for u in users %}<option value="{{ u.id }}">{{ u.full_name }} — {{ u.role_title }}</option>{% endfor %}
+      </select></div>
+    <div><button class="btn" type="submit">Войти</button></div>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

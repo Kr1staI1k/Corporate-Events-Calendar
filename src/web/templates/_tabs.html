@@ -1,0 +1,10 @@
+<div class="tabs row" style="gap:8px;margin-bottom:12px;justify-content:space-between;align-items:center">
+  <div style="display:flex;gap:8px;flex:0 0 auto">
+    <a class="{{ 'on' if view == 'month' }}" href="{{ url_for('main.calendar', view='month') }}">Месяц</a>
+    <a class="{{ 'on' if view == 'list' }}" href="{{ url_for('main.calendar', view='list') }}">Список</a>
+  </div>
+  <div style="display:flex;gap:8px;flex:0 0 auto">
+    <a class="btn secondary small" href="{{ url_for('main.export_csv', **export_args) }}">Экспорт CSV</a>
+    <a class="btn secondary small" href="{{ url_for('main.export_ics', **export_args) }}">Экспорт iCal</a>
+  </div>
+</div>
