@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Календарь событий{% endblock %} — Календарь корпоративных событий</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top"><div class="bar">
+  <a class="brand" href="{{ url_for('main.calendar') }}">📅 Календарь событий</a>
+  {% if me %}
+  <nav>
+    <a href="{{ url_for('main.calendar') }}">Календарь</a>
+    <a href="{{ url_for('main.calendar', view='list') }}">Список</a>
+    <a href="{{ url_for('main.my_events') }}">Мои подписки</a>
+    {% if policy.can_create_event(me) %}<a href="{{ url_for('main.event_new') }}">+ Создать событие</a>{% endif %}
+    {% if policy.can_assign_roles(me) %}<a href="{{ url_for('main.admin_users') }}">Роли</a>{% endif %}
+  </nav>
+  <div class="who">
+    <span>{{ me.full_name }} · {{ me.role_title }}</span>
+    <form class="inline" method="post" action="{{ url_for('main.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn secondary small" type="submit">Выйти</button>
+    </form>
+  </div>
+  {% endif %}
+</div></header>
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<script>
+document.querySelectorAll('form[data-busy]').forEach(function (f) {
+  f.addEventListener('submit', function () {
+    var b = f.querySelector('button[type=submit]');
+    if (b) { b.disabled = true; b.textContent = 'Сохранение…'; }
+  });
+});
+</script>
+</body>
+</html>

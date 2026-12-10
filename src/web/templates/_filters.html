@@ -1,0 +1,18 @@
+<form method="get" class="toolbar" action="{{ url_for('main.calendar') }}">
+  <input type="hidden" name="view" value="{{ view }}">
+  {% if view == 'list' %}<input type="hidden" name="filtered" value="1">{% endif %}
+  <div class="f"><label for="category">Категория</label>
+    <select id="category" name="category">
+      <option value="">Все категории</option>
+      {% for c in categories %}<option value="{{ c.id }}" {% if category == c.id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select></div>
+  {% if view == 'list' %}
+  <div class="f"><label for="date_from">С даты</label><input id="date_from" type="date" name="date_from" value="{{ date_from }}"></div>
+  <div class="f"><label for="date_to">По дату</label><input id="date_to" type="date" name="date_to" value="{{ date_to }}"></div>
+  <div class="f"><label><input type="checkbox" name="show_cancelled" value="1" {% if show_cancelled %}checked{% endif %} style="width:auto"> Показать отменённые</label></div>
+  {% else %}
+  <input type="hidden" name="month" value="{{ first.strftime('%Y-%m') }}">
+  {% endif %}
+  <button class="btn" type="submit">Применить</button>
+  <a class="btn secondary" href="{{ url_for('main.calendar', view=view) }}">Сбросить</a>
+</form>

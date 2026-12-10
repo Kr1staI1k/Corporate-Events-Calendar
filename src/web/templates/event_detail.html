@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }}{% endblock %}
+{% block content %}
+<h1>{{ event.title }} {% if event.is_cancelled %}<span class="badge cancelled">отменено</span>{% endif %}</h1>
+<div class="card">
+  <dl class="kv">
+    <dt>Когда</dt><dd>{{ event.starts_at|dt }} – {{ event.ends_at|dt }} <span class="hint">({{ tz_name }})</span></dd>
+    <dt>Категория</dt><dd><span class="dot" style="background:{{ event.category_color }}"></span>{{ event.category_name }}</dd>
+    <dt>Место</dt><dd>{{ event.location_name }}</dd>
+    <dt>Ответственный</dt><dd>{{ event.organizer_name }}</dd>
+    {% if event.description %}<dt>Описание</dt><dd style="white-space:pre-wrap">{{ event.description }}</dd>{% endif %}
+  </dl>
+  <div class="actions">
+    {% if not event.is_cancelled %}
+      {% if subscribed %}
+        <span class="badge ok" style="align-self:center">Вы подписаны</span>
+        <form class="inline" method="post" action="{{ url_for('main.event_unsubscribe', event_id=event.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn secondary" type="submit">Отписаться</button></form>
+      {% else %}
+        <form class="inline" method="post" data-busy action="{{ url_for('main.event_subscribe', event_id=event.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label class="inline" for="rm" style="font-weight:400">Напомнить за</label>
+          <select id="rm" name="remind_before_minutes" style="width:auto">
+            {% for m, t in [(15,'15 минут'),(30,'30 минут'),(60,'1 час'),(120,'2 часа'),(1440,'1 день')] %}
+            <option value="{{ m }}" {% if m == default_minutes %}selected{% endif %}>{{ t }}</option>{% endfor %}
+          </select>
+          <button class="btn" type="submit">Подписаться</button></form>
+      {% endif %}
+    {% endif %}
+    {% if can_edit and not event.is_cancelled %}
+      <a class="btn secondary" href="{{ url_for('main.event_edit', event_id=event.id) }}">Редактировать</a>
+      <form class="inline" method="post" action="{{ url_for('main.event_cancel', event_id=event.id) }}"
+            onsubmit="return confirm('Отменить событие? Оно останется в истории со статусом «отменено».')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn danger" type="submit">Отменить событие</button></form>
+    {% endif %}
+  </div>
+</div>
+{% if subscribers is not none %}
+<h2>Подписавшиеся ({{ subscribers|length }})</h2>
+{% if subscribers %}
+<table class="list"><tr><th>Сотрудник</th><th>Почта</th></tr>
+  {% for s in subscribers %}<tr><td>{{ s.user_name }}</td><td>{{ s.user_email }}</td></tr>{% endfor %}</table>
+{% else %}<div class="empty card">Пока никто не подписался.</div>{% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ month_name }} {{ first.year }}{% endblock %}
+{% block content %}
+{% set view = 'month' %}{% set export_args = {'category': category} if category else {} %}
+<h1>{{ month_name }} {{ first.year }}</h1>
+{% include "_tabs.html" %}
+<div class="toolbar" style="justify-content:space-between">
+  <div style="display:flex;gap:8px">
+    <a class="btn secondary" href="{{ url_for('main.calendar', month=prev_month, category=category) }}">← Назад</a>
+    <a class="btn secondary" href="{{ url_for('main.calendar', category=category) }}">Сегодня</a>
+    <a class="btn secondary" href="{{ url_for('main.calendar', month=next_month, category=category) }}">Вперёд →</a>
+  </div>
+</div>
+{% include "_filters.html" %}
+<table class="cal">
+  <tr>{% for d in ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'] %}<th>{{ d }}</th>{% endfor %}</tr>
+  {% for week in weeks %}<tr>
+    {% for day in week %}
+    <td class="{{ 'other' if day.month != first.month }} {{ 'today' if day == today }}">
+      <div class="d">{{ day.day }}</div>
+      {% for e in by_day.get(day, []) %}
+        <a class="chip {{ 'cancelled' if e.is_cancelled }}" style="background:{{ e.category_color }}"
+           href="{{ url_for('main.event_detail', event_id=e.id) }}"
+           title="{{ e.title }} · {{ e.starts_at|hm }}–{{ e.ends_at|hm }} · {{ e.location_name }}">{{ e.starts_at|hm }} {{ e.title }}</a>
+      {% endfor %}
+    </td>{% endfor %}
+  </tr>{% endfor %}
+</table>
+{% if count == 0 %}
+<div class="empty">В этом месяце событий нет{% if category %} в выбранной категории{% endif %}.
+  {% if policy.can_create_event(me) %}<a href="{{ url_for('main.event_new') }}">Создайте первое событие</a>.{% endif %}</div>
+{% endif %}
+<p class="hint">Время показано в часовом поясе {{ tz_name }}. Серым зачёркнуты отменённые события.</p>
+{% endblock %}
