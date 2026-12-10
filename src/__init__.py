@@ -9,7 +9,7 @@ __version__ = "0.1.0"
 
 
 def create_app(config: Config | None = None) -> Flask:
-        if config is None:
+    if config is None:
         load_dotenv()
         config = Config.from_env()
 
@@ -17,11 +17,13 @@ def create_app(config: Config | None = None) -> Flask:
     app.config["SECRET_KEY"] = config.secret_key
     app.extensions["calendar_config"] = config
 
-       conn = connect(config.database_path)
+    conn = connect(config.database_path)
     init_schema(conn)
     conn.close()
 
+    from .web.helpers import close_conn
     from .web.routes import bp
 
     app.register_blueprint(bp)
+    app.teardown_appcontext(close_conn)
     return app
