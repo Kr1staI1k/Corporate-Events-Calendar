@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Мои подписки{% endblock %}
+{% block content %}
+<h1>Мои подписки</h1>
+{% if events %}
+<table class="list"><tr><th>Когда</th><th>Событие</th><th>Место</th></tr>
+  {% for e in events %}<tr class="{{ 'cancelled' if e.is_cancelled }}">
+    <td>{{ e.starts_at|dt }} – {{ e.ends_at|hm }}</td>
+    <td><a href="{{ url_for('main.event_detail', event_id=e.id) }}">{{ e.title }}</a>
+      {% if e.is_cancelled %}<span class="badge cancelled">отменено</span>{% endif %}</td>
+    <td>{{ e.location_name }}</td></tr>{% endfor %}</table>
+{% else %}
+<div class="empty card">Вы ещё ни на что не подписаны. <a href="{{ url_for('main.calendar', view='list') }}">Найдите событие</a>.</div>
+{% endif %}
+{% endblock %}
