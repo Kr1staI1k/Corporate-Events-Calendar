@@ -13,16 +13,20 @@
 ## Технологии
 Python 3.11+, Flask, SQLite, pytest, Mailhog
 
-## Статус
-Этап II (дни 4–6): проектирование и подготовка среды. Готовы архитектура по слоям, ER-модель, диаграммы классов и последовательности, схема БД и скелет приложения: стартовая страница «Hello, world», `/health` и smoke-тесты.
+**Статус:** этап III (дни 7–12) — реализованы календарь, события, пересечения, роли, подписки, напоминания, экспорт CSV/iCal.
 
-## Установка
-```
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+## Быстрый старт
+```bash
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
-cp .env.example .env             # Windows: copy .env.example .env
+cp .env.example .env                                # Windows: copy .env.example .env
+python run.py init-db
+python run.py seed-demo                             # тестовые пользователи и события
+python run.py                                       # http://127.0.0.1:5000 (вход без пароля)
+python run.py send-reminders                        # рассылка напоминаний (по расписанию)
+python -m pytest
 ```
+
 Пароли и ключи хранятся только в `.env`. Он в `.gitignore` и в репозиторий не попадает.
 
 ## Настройки (.env)
@@ -44,17 +48,18 @@ python run.py
 
 ## Структура
 ```
-src/calendar_app/
-  web/            маршруты Flask и шаблоны
+src/
+  web/            маршруты Flask и шаблоны (UI)
   services/       бизнес-логика
   repositories/   доступ к данным (SQLite)
   domain/         сущности и ошибки
-  notifications/  отправка писем
+  notifications/  отправка писем (тестовый SMTP)
   export/         CSV и iCal
   config.py       настройки из переменных окружения
-  db.py           подключение к БД
   schema.sql      схема БД
 tests/            pytest
-docs/day1-3/      ТЗ, user stories, WBS, план 
-docs/day4-6/      архитектура, ER, диаграммы, среда, защита
+docs/day1-3/      ТЗ, user stories, WBS, план, риски (этап I)
+docs/day4-6/      архитектура, ER, диаграммы, среда, защита (этап II)
+docs/day7-12/     обзор этапа III, чек-лист, баг-лист, интеграции, демонстрация
 ```
+
