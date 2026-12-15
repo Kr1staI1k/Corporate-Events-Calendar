@@ -8,6 +8,7 @@ from flask import (
     Response,
     abort,
     flash,
+    jsonify,
     redirect,
     render_template,
     request,
@@ -21,6 +22,7 @@ from ..domain.models import ROLE_TITLES, ROLES
 from ..export import to_csv, to_ical
 from ..repositories import CategoryRepository, LocationRepository, UserRepository
 from ..services import AccessPolicy
+from ..services.validation import RANGE_MESSAGE, year_in_range
 from . import helpers as h
 
 bp = Blueprint("main", __name__, template_folder="templates")
@@ -30,8 +32,6 @@ policy = AccessPolicy()
 # ---------- служебное ----------
 @bp.get("/health")
 def health():
-    from flask import jsonify
-
     return jsonify(status="ok", version=__version__)
 
 
@@ -62,11 +62,6 @@ def _fmt_hm(value: datetime) -> str:
     return value.astimezone(h.tz()).strftime("%H:%M")
 
 
-@bp.app_template_filter("dtinput")
-def _fmt_input(value: datetime) -> str:
-    return value.astimezone(h.tz()).strftime("%Y-%m-%dT%H:%M")
-
-
 def _local_midnight(d: date) -> datetime:
     return datetime(d.year, d.month, d.day, tzinfo=h.tz())
 
@@ -76,17 +71,21 @@ def _parse_date(text: str, errors: list[str], label: str) -> date | None:
     if not text:
         return None
     try:
-        return date.fromisoformat(text)
+        parsed = date.fromisoformat(text)
     except ValueError:
         errors.append(f"{label}: неверная дата «{text}», ожидается ГГГГ-ММ-ДД")
         return None
+    if not year_in_range(parsed.year):
+        errors.append(f"{label}: {RANGE_MESSAGE}")
+        return None
+    return parsed
 
 
 def _category_filter(errors: list[str]) -> int | None:
     raw = request.args.get("category", "").strip()
     if not raw:
         return None
-    if not raw.isdigit() or CategoryRepository(h.conn()).get(int(raw)) is None:
+    if not raw.isdecimal() or CategoryRepository(h.conn()).get(int(raw)) is None:
         errors.append("Категория не найдена, фильтр сброшен")
         return None
     return int(raw)
@@ -115,7 +114,8 @@ def login():
 
 @bp.post("/login")
 def login_post():
-    user = h.services().users.get(int(request.form.get("user_id", 0) or 0))
+    raw_id = request.form.get("user_id", "").strip()
+    user = h.services().users.get(int(raw_id)) if raw_id.isdecimal() else None
     if user is None:
         flash("Выберите пользователя из списка", "error")
         return redirect(url_for("main.login"))
@@ -155,6 +155,8 @@ def _month_view(categories):
     try:
         year, month = (int(x) for x in raw.split("-")) if raw else (today.year, today.month)
         first = date(year, month, 1)
+        if not year_in_range(year):
+            raise ValueError(year)
     except ValueError:
         errors.append("Неверный месяц, показан текущий")
         first = today.replace(day=1)
@@ -348,7 +350,7 @@ def my_events():
 @bp.get("/export.csv")
 @h.login_required
 def export_csv():
-    events, errors, *_ = _filtered_events(include_cancelled=False)
+    events = _filtered_events(include_cancelled=False)[0]
     text = to_csv(events, h.tz())
     return Response(text, mimetype="text/csv; charset=utf-8",
                     headers={"Content-Disposition": "attachment; filename=events.csv"})
@@ -357,7 +359,7 @@ def export_csv():
 @bp.get("/export.ics")
 @h.login_required
 def export_ics():
-    events, errors, *_ = _filtered_events(include_cancelled=False)
+    events = _filtered_events(include_cancelled=False)[0]
     return Response(to_ical(events), mimetype="text/calendar; charset=utf-8",
                     headers={"Content-Disposition": "attachment; filename=events.ics"})
 
