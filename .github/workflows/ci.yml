@@ -1,0 +1,26 @@
+name: tests
+
+on:
+  push:
+    branches: [feature, main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Установка зависимостей
+        run: pip install -r requirements-dev.txt
+      - name: Стиль кода (ruff)
+        run: python -m ruff check .
+      - name: Тесты и покрытие
+        run: python -m pytest -q -W error --cov=calendar_app --cov-branch --cov-report=term-missing --cov-fail-under=85
