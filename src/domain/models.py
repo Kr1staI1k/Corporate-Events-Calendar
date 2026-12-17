@@ -17,6 +17,7 @@ STATUS_ACTIVE = "active"
 STATUS_CANCELLED = "cancelled"
 
 ISO_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
+MAX_EVENT_DAYS = 31
 
 
 def to_iso(dt: datetime) -> str:
@@ -26,7 +27,9 @@ def to_iso(dt: datetime) -> str:
 
 
 def from_iso(value: str) -> datetime:
-    return datetime.strptime(value, ISO_FORMAT).replace(tzinfo=UTC)
+    if not value.endswith("Z"):
+        raise ValueError(f"Ожидается время в UTC с суффиксом Z: {value!r}")
+    return datetime.fromisoformat(value)
 
 
 @dataclass
@@ -98,7 +101,6 @@ class Reminder:
     remind_at: datetime
     status: str = "pending"
     attempts: int = 0
-    # Данные для письма
     user_email: str = ""
     user_name: str = ""
     event: Event | None = None
