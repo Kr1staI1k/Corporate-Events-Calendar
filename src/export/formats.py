@@ -40,7 +40,8 @@ def _escape(text: str) -> str:
 
 
 def _fold(line: str) -> str:
-    out, current, size = [], "", 0
+    out: list[str] = []
+    current, size = "", 0
     for ch in line:
         n = len(ch.encode("utf-8"))
         limit = 75 if not out else 74

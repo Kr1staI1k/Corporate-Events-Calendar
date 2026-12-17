@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sqlite3
 
+from ..db import inserted_id, required
 from ..domain.models import Category, Location, User
 
 
@@ -17,7 +18,7 @@ class UserRepository:
         cur = self.conn.execute(
             "INSERT INTO users(email, full_name, role) VALUES (?, ?, ?)", (email, full_name, role)
         )
-        return self.get(cur.lastrowid)
+        return required(self.get(inserted_id(cur)))
 
     def get(self, user_id: int) -> User | None:
         r = self.conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
@@ -51,7 +52,7 @@ class CategoryRepository:
 
     def add(self, name: str, color: str = "#4f81bd") -> Category:
         cur = self.conn.execute("INSERT INTO categories(name, color) VALUES (?, ?)", (name, color))
-        return self.get(cur.lastrowid)
+        return required(self.get(inserted_id(cur)))
 
     def get(self, category_id: int) -> Category | None:
         r = self.conn.execute("SELECT * FROM categories WHERE id = ?", (category_id,)).fetchone()
@@ -75,7 +76,7 @@ class LocationRepository:
             "INSERT INTO locations(name, address, capacity) VALUES (?, ?, ?)",
             (name, address, capacity),
         )
-        return self.get(cur.lastrowid)
+        return required(self.get(inserted_id(cur)))
 
     def get(self, location_id: int) -> Location | None:
         r = self.conn.execute("SELECT * FROM locations WHERE id = ?", (location_id,)).fetchone()

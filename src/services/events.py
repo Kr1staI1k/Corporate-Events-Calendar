@@ -35,7 +35,7 @@ class EventService:
         self.users = UserRepository(conn)
         self.reminders = ReminderRepository(conn)
 
-    #чтение
+    # ---- чтение ----
     def get(self, event_id: int) -> Event:
         event = self.events.get(event_id)
         if event is None:
@@ -51,7 +51,12 @@ class EventService:
     ) -> list[Event]:
         return self.events.list_range(start, end, category_id, include_cancelled)
 
-    #запись
+    # ---- запись ----
+    def _validated(self, raw: dict) -> dict:
+        data = clean_event_data(raw, self.tz)
+        self._check_refs(data)
+        return data
+
     def _check_refs(self, data: dict) -> None:
         errors: dict[str, str] = {}
         if self.categories.get(data["category_id"]) is None:
@@ -75,8 +80,7 @@ class EventService:
     def create(self, actor: User, raw: dict) -> Event:
         if not self.policy.can_create_event(actor):
             raise PermissionDenied("Создавать события могут ответственные и администраторы")
-        data = clean_event_data(raw, self.tz)
-        self._check_refs(data)
+        data = self._validated(raw)
         with write_tx(self.conn):
             conflicts = self.events.find_conflicts(
                 data["location_id"], data["starts_at"], data["ends_at"]
@@ -101,8 +105,7 @@ class EventService:
             raise PermissionDenied("Редактировать событие может только его ответственный")
         if event.is_cancelled:
             raise ValidationError({"status": "Отменённое событие редактировать нельзя"})
-        data = clean_event_data(raw, self.tz)
-        self._check_refs(data)
+        data = self._validated(raw)
         with write_tx(self.conn):
             conflicts = self.events.find_conflicts(
                 data["location_id"], data["starts_at"], data["ends_at"], exclude_id=event.id

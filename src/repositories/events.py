@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timedelta
 
-from ..domain.models import Event, from_iso, to_iso
+from ..db import inserted_id, required
+from ..domain.models import MAX_EVENT_DAYS, Event, from_iso, to_iso
 
 _SELECT = """
 SELECT e.*, c.name AS category_name, c.color AS category_color,
@@ -46,9 +47,11 @@ class EventRepository:
                 to_iso(e.starts_at), to_iso(e.ends_at), e.status,
             ),
         )
-        return self.get(cur.lastrowid)
+        return required(self.get(inserted_id(cur)))
 
     def update(self, e: Event) -> Event:
+        if e.id is None:
+            raise ValueError("Нельзя обновить событие без идентификатора")
         self.conn.execute(
             "UPDATE events SET title = ?, description = ?, category_id = ?, location_id = ?,"
             " organizer_id = ?, starts_at = ?, ends_at = ?, status = ?,"
@@ -58,11 +61,20 @@ class EventRepository:
                 to_iso(e.starts_at), to_iso(e.ends_at), e.status, e.id,
             ),
         )
-        return self.get(e.id)
+        return required(self.get(e.id))
 
     def get(self, event_id: int) -> Event | None:
         r = self.conn.execute(_SELECT + " WHERE e.id = ?", (event_id,)).fetchone()
         return self._row(r) if r else None
+
+    def get_many(self, event_ids: list[int]) -> dict[int, Event]:
+        found: dict[int, Event] = {}
+        for i in range(0, len(event_ids), 500):
+            chunk = event_ids[i:i + 500]
+            marks = ", ".join("?" * len(chunk))
+            for r in self.conn.execute(_SELECT + f" WHERE e.id IN ({marks})", chunk):
+                found[r["id"]] = self._row(r)
+        return found
 
     def list_range(
         self,
@@ -74,8 +86,9 @@ class EventRepository:
         sql = _SELECT + " WHERE 1 = 1"
         params: list = []
         if start is not None:
-            sql += " AND e.ends_at > ?"
+            sql += " AND e.ends_at > ? AND e.starts_at > ?"
             params.append(to_iso(start))
+            params.append(to_iso(start - timedelta(days=MAX_EVENT_DAYS)))
         if end is not None:
             sql += " AND e.starts_at < ?"
             params.append(to_iso(end))

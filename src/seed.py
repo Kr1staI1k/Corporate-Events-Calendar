@@ -48,6 +48,7 @@ def seed_demo(conn: sqlite3.Connection, tz: ZoneInfo, today: datetime | None = N
         locs = {n: LocationRepository(conn).add(n, a, c) for n, a, c in DEMO_LOCATIONS}
         orlova = users.get_by_email("orlova@test.local")
         petrov = users.get_by_email("petrov@test.local")
+        assert orlova is not None and petrov is not None
         plan = [
             ("Вводный курс по ИБ", "Обучение", "Учебный класс", orlova, 1, 10, 2),
             ("Планёрка отдела разработки", "Совещание", "Переговорная 1", petrov, 1, 14, 1),

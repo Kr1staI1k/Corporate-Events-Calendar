@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 from flask import abort, current_app, flash, g, redirect, request, session, url_for
 
 from ..db import connect
-from ..services import EventService, ReminderService, SubscriptionService, UserService
+from ..services import EventService, SubscriptionService, UserService
 
 
 def config():
@@ -40,10 +40,6 @@ def services() -> SimpleNamespace:
             users=UserService(c),
         )
     return g.services
-
-
-def reminder_service(mailer) -> ReminderService:
-    return ReminderService(conn(), mailer, tz())
 
 
 def current_user():
