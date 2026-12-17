@@ -50,23 +50,22 @@ class ReminderRepository:
             " ORDER BY r.remind_at, r.id"
         )
         iso = to_iso(now)
-        events = EventRepository(self.conn)
-        result = []
-        for r in self.conn.execute(sql, (iso, iso)).fetchall():
-            result.append(
-                Reminder(
-                    id=r["r_id"],
-                    subscription_id=r["subscription_id"],
-                    remind_before_minutes=r["remind_before_minutes"],
-                    remind_at=from_iso(r["remind_at"]),
-                    status=r["r_status"],
-                    attempts=r["attempts"],
-                    user_email=r["u_email"],
-                    user_name=r["u_name"],
-                    event=events.get(r["e_id"]),
-                )
+        rows = self.conn.execute(sql, (iso, iso)).fetchall()
+        events = EventRepository(self.conn).get_many(list({r["e_id"] for r in rows}))
+        return [
+            Reminder(
+                id=r["r_id"],
+                subscription_id=r["subscription_id"],
+                remind_before_minutes=r["remind_before_minutes"],
+                remind_at=from_iso(r["remind_at"]),
+                status=r["r_status"],
+                attempts=r["attempts"],
+                user_email=r["u_email"],
+                user_name=r["u_name"],
+                event=events.get(r["e_id"]),
             )
-        return result
+            for r in rows
+        ]
 
     def mark_sent(self, reminder_id: int, now: datetime) -> None:
         self.conn.execute(
