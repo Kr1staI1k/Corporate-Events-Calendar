@@ -83,7 +83,6 @@ def _clean_dates(raw: dict, tz: ZoneInfo, errors: dict[str, str]) -> tuple[datet
 
 
 def clean_event_data(raw: dict, tz: ZoneInfo) -> dict:
-
     errors: dict[str, str] = {}
     title, description = _clean_text(raw, errors)
     category_id = parse_int(raw.get("category_id"), "category_id", errors)
