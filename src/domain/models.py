@@ -67,7 +67,6 @@ class Event:
     ends_at: datetime
     description: str = ""
     status: str = STATUS_ACTIVE
-    #Отображаемые поля
     category_name: str = ""
     category_color: str = ""
     location_name: str = ""
@@ -99,7 +98,7 @@ class Reminder:
     remind_at: datetime
     status: str = "pending"
     attempts: int = 0
-    #Данные для письма
+    # Данные для письма
     user_email: str = ""
     user_name: str = ""
     event: Event | None = None
