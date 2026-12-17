@@ -1,4 +1,3 @@
-"""Тестовые данные для тестового контура (без production-данных)."""
 from __future__ import annotations
 
 import sqlite3
@@ -37,7 +36,6 @@ DEMO_LOCATIONS = [
 
 
 def seed_demo(conn: sqlite3.Connection, tz: ZoneInfo, today: datetime | None = None) -> bool:
-    """Заполнить пустую БД. Возвращает False, если данные уже есть."""
     users = UserRepository(conn)
     if users.list():
         return False
@@ -50,8 +48,8 @@ def seed_demo(conn: sqlite3.Connection, tz: ZoneInfo, today: datetime | None = N
         locs = {n: LocationRepository(conn).add(n, a, c) for n, a, c in DEMO_LOCATIONS}
         orlova = users.get_by_email("orlova@test.local")
         petrov = users.get_by_email("petrov@test.local")
-        # (название, категория, место, ответственный, +дней от сегодня, час начала, часов)
-        plan = [  # noqa: E501
+        assert orlova is not None and petrov is not None
+        plan = [
             ("Вводный курс по ИБ", "Обучение", "Учебный класс", orlova, 1, 10, 2),
             ("Планёрка отдела разработки", "Совещание", "Переговорная 1", petrov, 1, 14, 1),
             ("Корпоративный тимбилдинг", "Корпоратив", "Актовый зал", orlova, 3, 17, 3),
