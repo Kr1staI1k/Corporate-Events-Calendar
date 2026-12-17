@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sqlite3
 
+from ..db import required
 from ..domain.models import Subscription
 
 
@@ -32,7 +33,7 @@ class SubscriptionRepository:
             "INSERT OR IGNORE INTO subscriptions(event_id, user_id) VALUES (?, ?)",
             (event_id, user_id),
         )
-        return self.get(event_id, user_id), cur.rowcount == 1
+        return required(self.get(event_id, user_id)), cur.rowcount == 1
 
     def remove(self, event_id: int, user_id: int) -> bool:
         cur = self.conn.execute(
