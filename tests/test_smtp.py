@@ -2,13 +2,11 @@ import socket
 
 import pytest
 
-from conftest import TZ, form, utc
-
-aiosmtpd = pytest.importorskip("aiosmtpd")
-from aiosmtpd.controller import Controller
-
 from calendar_app.notifications import MailError, SmtpMailer
 from calendar_app.services import EventService, ReminderService, SubscriptionService
+from conftest import TZ, form, utc
+
+Controller = pytest.importorskip("aiosmtpd.controller").Controller
 
 
 class Sink:
