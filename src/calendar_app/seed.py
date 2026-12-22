@@ -46,16 +46,16 @@ def seed_demo(conn: sqlite3.Connection, tz: ZoneInfo, today: datetime | None = N
             users.add(email, name, role)
         cats = {n: CategoryRepository(conn).add(n, c) for n, c in DEMO_CATEGORIES}
         locs = {n: LocationRepository(conn).add(n, a, c) for n, a, c in DEMO_LOCATIONS}
-        orlova = users.get_by_email("orlova@test.local")
-        petrov = users.get_by_email("petrov@test.local")
-        assert orlova is not None and petrov is not None
+        silvdjoni = users.get_by_email("silvdjoni@test.local")
+        bismilax = users.get_by_email("bismilax@test.local")
+        assert silvdjoni is not None and bismilax is not None
         plan = [
-            ("Вводный курс по ИБ", "Обучение", "Учебный класс", orlova, 1, 10, 2),
-            ("Планёрка отдела разработки", "Совещание", "Переговорная 1", petrov, 1, 14, 1),
-            ("Корпоративный тимбилдинг", "Корпоратив", "Актовый зал", orlova, 3, 17, 3),
-            ("Конференция «Цифровизация 2026»", "Конференция", "Актовый зал", petrov, 5, 10, 6),
-            ("Обучение: работа с Git", "Обучение", "Учебный класс", petrov, 6, 11, 2),
-            ("Ретроспектива квартала", "Совещание", "Переговорная 2", orlova, 8, 15, 1),
+            ("Вводный курс по ИБ", "Обучение", "Учебный класс", silvdjoni, 1, 10, 2),
+            ("Планёрка отдела разработки", "Совещание", "Переговорная 1", bismilax, 1, 14, 1),
+            ("Корпоративный тимбилдинг", "Корпоратив", "Актовый зал", silvdjoni, 3, 17, 3),
+            ("Конференция «Цифровизация 2026»", "Конференция", "Актовый зал", bismilax, 5, 10, 6),
+            ("Обучение: работа с Git", "Обучение", "Учебный класс", bismilax, 6, 11, 2),
+            ("Ретроспектива квартала", "Совещание", "Переговорная 2", silvdjoni, 8, 15, 1),
         ]
         for title, cat, loc, org, days, hour, dur in plan:
             start = base + timedelta(days=days, hours=hour)

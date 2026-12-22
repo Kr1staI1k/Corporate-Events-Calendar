@@ -123,11 +123,11 @@ b = Browser()
 r = b.get("/calendar", allow_redirects=False)
 step("Открыть /calendar без входа", "редирект на /login", f"{r.status_code} {r.headers.get('Location')}",
      r.status_code == 302 and "/login" in r.headers.get("Location", ""))
-r = b.login("ivanov@test.local")
-step("Войти как Иванов Иван (сотрудник)", "200, открыт календарь", f"{r.status_code} {r.url}",
+r = b.login("doter@test.local")
+step("Войти как Худвинк Никитос (сотрудник)", "200, открыт календарь", f"{r.status_code} {r.url}",
      r.status_code == 200 and "/calendar" in r.url)
 step("На странице есть имя пользователя и сетка месяца", "имя пользователя в шапке, таблица календаря",
-     "Иванов Иван" in r.text and "<table" in r.text, "Иванов Иван" in r.text and "<table" in r.text)
+     "Худвинк Никитос" in r.text and "<table" in r.text, "Худвинк Никитос" in r.text and "<table" in r.text)
 r = b.get("/calendar?view=list")
 step("Открыть список событий", "200, виден «Вводный курс по ИБ»", r.status_code,
      r.status_code == 200 and "Вводный курс по ИБ" in r.text)
@@ -137,7 +137,7 @@ step("Сотрудник открывает форму создания", "403 (
 # ---------------- TC-02 ----------------
 case("TC-02", "Создание события ответственным и отображение в календаре", "US-1, US-2")
 o = Browser()
-o.login("orlova@test.local")
+o.login("silvdjoni@test.local")
 r = o.post("/events", form(title="TC02 Семинар"), allow_redirects=False)
 step("Создать событие 10.02.2027 10:00–11:00", "302 на карточку события", f"{r.status_code} {r.headers.get('Location')}",
      r.status_code == 302 and "/events/" in r.headers.get("Location", ""))
@@ -234,7 +234,7 @@ step("Сохранить событие без смены времени (не �
 # ---------------- TC-06 ----------------
 case("TC-06", "Права доступа по ролям", "US-8, US-10")
 p = Browser()
-p.login("petrov@test.local")
+p.login("bismilax@test.local")
 r = p.get(f"/events/{ev_id}/edit", allow_redirects=False)
 step("Чужой ответственный открывает правку", "403", r.status_code, r.status_code == 403)
 r = p.post(f"/events/{ev_id}/cancel")
@@ -242,20 +242,20 @@ step("Чужой ответственный отменяет событие", "4
 st = c0.execute("SELECT status FROM events WHERE id=?", (ev_id,)).fetchone()[0]
 step("Статус события не изменился", "active", st, st == "active")
 e = Browser()
-e.login("ivanov@test.local")
+e.login("doter@test.local")
 r = e.post("/events", form(title="TC06 сотрудник"))
 step("Сотрудник отправляет POST /events напрямую", "403, событие не создано", r.status_code, r.status_code == 403 and count_events("TC06 сотрудник") == 0)
 r = e.get("/admin/users", allow_redirects=False)
 step("Сотрудник открывает /admin/users", "403", r.status_code, r.status_code == 403)
-r = e.post(f"/admin/users/{USERS['ivanov@test.local']}/role", {"role": "admin"})
-role = c0.execute("SELECT role FROM users WHERE email='ivanov@test.local'").fetchone()[0]
+r = e.post(f"/admin/users/{USERS['doter@test.local']}/role", {"role": "admin"})
+role = c0.execute("SELECT role FROM users WHERE email='doter@test.local'").fetchone()[0]
 step("Сотрудник пытается назначить себе роль admin", "403, роль не изменилась", f"{r.status_code} {role}", r.status_code == 403 and role == "employee")
 a = Browser()
 a.login("admin@test.local")
 r = a.get(f"/events/{ev_id}/edit", allow_redirects=False)
 step("Администратор открывает правку чужого события", "200", r.status_code, r.status_code == 200)
-r = a.post(f"/admin/users/{USERS['kuznetsov@test.local']}/role", {"role": "organizer"})
-role = c0.execute("SELECT role FROM users WHERE email='kuznetsov@test.local'").fetchone()[0]
+r = a.post(f"/admin/users/{USERS['NePishiMne@test.local']}/role", {"role": "organizer"})
+role = c0.execute("SELECT role FROM users WHERE email='NePishiMne@test.local'").fetchone()[0]
 step("Администратор назначает роль ответственного", "роль organizer", role, role == "organizer")
 r = a.post(f"/admin/users/{USERS['admin@test.local']}/role", {"role": "employee"})
 role = c0.execute("SELECT role FROM users WHERE email='admin@test.local'").fetchone()[0]
@@ -290,7 +290,7 @@ case("TC-08", "Подписка и отписка", "US-5, US-10")
 o.post("/events", form(title="TC08 подписка", starts_at="2027-10-05 10:00", ends_at="2027-10-05 11:00", location_id=LOCS["Актовый зал"]))
 sid = c0.execute("SELECT id FROM events WHERE title='TC08 подписка'").fetchone()[0]
 e2 = Browser()
-e2.login("sidorova@test.local")
+e2.login("vanyaFACEIT@test.local")
 e2.post(f"/events/{sid}/subscribe", {"remind_before_minutes": "30"})
 r = e2.post(f"/events/{sid}/subscribe", {"remind_before_minutes": "30"})
 n = c0.execute("SELECT COUNT(*) FROM subscriptions WHERE event_id=?", (sid,)).fetchone()[0]
@@ -304,7 +304,7 @@ step("Напоминание за 43201 минуту (> 30 дней)", "ошиб
 r = e2.get("/my")
 step("Страница «Мои подписки»", "событие в списке", r.status_code, "TC08 подписка" in r.text)
 r = o.get(f"/events/{sid}")
-step("Ответственный видит подписчика", "в карточке есть Сидорова", "Сидорова" in r.text, "Сидорова" in r.text)
+step("Ответственный видит подписчика", "в карточке есть Ванек", "Ванек" in r.text, "Ванек" in r.text)
 r = e2.post(f"/events/{sid}/unsubscribe")
 n = c0.execute("SELECT COUNT(*) FROM subscriptions WHERE event_id=?", (sid,)).fetchone()[0]
 step("Отписаться", "подписок 0", n, n == 0)
@@ -329,9 +329,9 @@ before = len(sink.messages)
 res = svc.send_due()
 step("Запуск отправки напоминаний", "отправлено 1, ошибок 0", res, res == (1, 0))
 msg = sink.messages[-1].content.decode("utf-8", "replace") if sink.messages else ""
-step("Письмо получено тестовым SMTP", "адресат sidorova@test.local, в теме название события",
+step("Письмо получено тестовым SMTP", "адресат vanyaFACEIT@test.local, в теме название события",
      f"{sink.messages[-1].rcpt_tos if sink.messages else None}",
-     len(sink.messages) == before + 1 and sink.messages[-1].rcpt_tos == ["sidorova@test.local"])
+     len(sink.messages) == before + 1 and sink.messages[-1].rcpt_tos == ["vanyaFACEIT@test.local"])
 step("Текст письма", "содержит название и место", "TC09 скоро" in msg or "VEMwOSDRgdC" in msg, "Актовый" in msg or "TC09" in msg or "base64" in msg.lower())
 res = svc.send_due()
 step("Повторный запуск", "0 отправлено — дубль не уходит", res, res == (0, 0) and len(sink.messages) == before + 1)
@@ -386,9 +386,9 @@ r = x.post("/login", {"user_id": ""})
 step("Вход: пустой user_id", "сообщение, не 500", r.status_code, r.status_code != 500)
 r = x.post("/login", {"user_id": "999999"})
 step("Вход: несуществующий пользователь", "сообщение, не 500", r.status_code, r.status_code != 500)
-r = x.post("/login", {"user_id": USERS["orlova@test.local"]}, token=False)
+r = x.post("/login", {"user_id": USERS["silvdjoni@test.local"]}, token=False)
 step("POST без CSRF-токена", "400", r.status_code, r.status_code == 400)
-r = x.post("/login", {"user_id": USERS["orlova@test.local"], "next": "//evil.example"}, allow_redirects=False)
+r = x.post("/login", {"user_id": USERS["silvdjoni@test.local"], "next": "//evil.example"}, allow_redirects=False)
 step("Вход с next=//evil.example", "редирект не на внешний сайт", r.headers.get("Location"), "evil" not in r.headers.get("Location", ""))
 r = o.get("/events/999999")
 step("Несуществующая карточка", "404 со страницей ошибки", r.status_code, r.status_code == 404)
