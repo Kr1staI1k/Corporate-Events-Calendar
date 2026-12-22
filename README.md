@@ -30,7 +30,7 @@ python run.py                                           # http://127.0.0.1:5000
 ```bash
 bash scripts/run_tests.sh          # Windows: scripts\run_tests.bat
 ```
-215 тестов, покрытие 99 %, `ruff` без замечаний.
+197 тестов, покрытие 94 %, `ruff` без замечаний.
 
 ## Документация
 - [Руководство пользователя](docs/day16/user_guide.md)
