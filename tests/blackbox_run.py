@@ -1,3 +1,4 @@
+# ruff: noqa: E402
 import json
 import re
 import socket
@@ -232,14 +233,16 @@ step("Сохранить событие без смены времени (не �
 
 # ---------------- TC-06 ----------------
 case("TC-06", "Права доступа по ролям", "US-8, US-10")
-p = Browser(); p.login("petrov@test.local")
+p = Browser()
+p.login("petrov@test.local")
 r = p.get(f"/events/{ev_id}/edit", allow_redirects=False)
 step("Чужой ответственный открывает правку", "403", r.status_code, r.status_code == 403)
 r = p.post(f"/events/{ev_id}/cancel")
 step("Чужой ответственный отменяет событие", "403", r.status_code, r.status_code == 403)
 st = c0.execute("SELECT status FROM events WHERE id=?", (ev_id,)).fetchone()[0]
 step("Статус события не изменился", "active", st, st == "active")
-e = Browser(); e.login("ivanov@test.local")
+e = Browser()
+e.login("ivanov@test.local")
 r = e.post("/events", form(title="TC06 сотрудник"))
 step("Сотрудник отправляет POST /events напрямую", "403, событие не создано", r.status_code, r.status_code == 403 and count_events("TC06 сотрудник") == 0)
 r = e.get("/admin/users", allow_redirects=False)
@@ -247,7 +250,8 @@ step("Сотрудник открывает /admin/users", "403", r.status_code,
 r = e.post(f"/admin/users/{USERS['ivanov@test.local']}/role", {"role": "admin"})
 role = c0.execute("SELECT role FROM users WHERE email='ivanov@test.local'").fetchone()[0]
 step("Сотрудник пытается назначить себе роль admin", "403, роль не изменилась", f"{r.status_code} {role}", r.status_code == 403 and role == "employee")
-a = Browser(); a.login("admin@test.local")
+a = Browser()
+a.login("admin@test.local")
 r = a.get(f"/events/{ev_id}/edit", allow_redirects=False)
 step("Администратор открывает правку чужого события", "200", r.status_code, r.status_code == 200)
 r = a.post(f"/admin/users/{USERS['kuznetsov@test.local']}/role", {"role": "organizer"})
@@ -285,7 +289,8 @@ step("Отмена несуществующего события", "404", r.stat
 case("TC-08", "Подписка и отписка", "US-5, US-10")
 o.post("/events", form(title="TC08 подписка", starts_at="2027-10-05 10:00", ends_at="2027-10-05 11:00", location_id=LOCS["Актовый зал"]))
 sid = c0.execute("SELECT id FROM events WHERE title='TC08 подписка'").fetchone()[0]
-e2 = Browser(); e2.login("sidorova@test.local")
+e2 = Browser()
+e2.login("sidorova@test.local")
 e2.post(f"/events/{sid}/subscribe", {"remind_before_minutes": "30"})
 r = e2.post(f"/events/{sid}/subscribe", {"remind_before_minutes": "30"})
 n = c0.execute("SELECT COUNT(*) FROM subscriptions WHERE event_id=?", (sid,)).fetchone()[0]

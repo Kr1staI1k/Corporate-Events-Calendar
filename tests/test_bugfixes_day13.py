@@ -3,7 +3,8 @@ import pytest
 from calendar_app.domain.errors import ValidationError
 from calendar_app.services.validation import MAX_YEAR, MIN_YEAR, clean_event_data
 from conftest import TZ, form
-from test_web import event_data, login, post, text, world
+from test_web import event_data, login, post, text
+
 
 @pytest.mark.parametrize("bad", ["abc", "²", "1.5", "-1", " ", "1; DROP TABLE users"])
 def test_bug01_login_with_non_numeric_user_id_is_not_500(client, world, bad):

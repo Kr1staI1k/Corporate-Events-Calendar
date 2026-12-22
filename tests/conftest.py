@@ -87,3 +87,22 @@ def form(data, **over):
 
 def utc(*args):
     return datetime(*args, tzinfo=UTC)
+
+
+@pytest.fixture()
+def world(app, config):
+    conn = connect(config.database_path)
+    with write_tx(conn):
+        u, c, loc = UserRepository(conn), CategoryRepository(conn), LocationRepository(conn)
+        ids = {
+            "admin": u.add("admin@t.local", "Админ", "admin").id,
+            "org": u.add("org@t.local", "Орлова", "organizer").id,
+            "org2": u.add("org2@t.local", "Петров", "organizer").id,
+            "emp": u.add("emp@t.local", "Иванов", "employee").id,
+            "cat": c.add("Обучение").id,
+            "cat2": c.add("Корпоратив").id,
+            "room": loc.add("Переговорная 1").id,
+            "room2": loc.add("Переговорная 2").id,
+        }
+    conn.close()
+    return ids
